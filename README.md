@@ -94,8 +94,7 @@ it-support/
 │   │   ├── socket/         Socket.IO auth and rooms
 │   │   └── utils/          JWT, bcrypt, status flow rules, prompts
 │   └── tests/
-├── docs/screenshots/
-└── PLAN.md                 full plan: ERD, endpoints, status rules, design direction (Indonesian)
+└── docs/screenshots/
 ```
 
 ## Running locally
@@ -179,8 +178,6 @@ All routes are under `/api` and, except register/login, need `Authorization: Bea
 | GET | `/dashboard/stats` | technician / admin |
 
 Socket events: `ticket:join` / `ticket:leave` (client → server), `comment:new`, `comment:deleted`, `ticket:updated`, `ticket:deleted`, `notification:new` (server → client).
-
-Query parameters, request bodies and the full status rules are in [PLAN.md](PLAN.md).
 
 ## Status flow
 
