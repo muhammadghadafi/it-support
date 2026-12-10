@@ -27,7 +27,7 @@ Checklist standar (dicentang saat selesai):
 - [x] Knowledge base / FAQ
 - [x] Seeder data master + akun demo + tiket contoh
 - [x] Test server, coverage ≥ 90%
-- [ ] README (fitur, screenshot, cara run, env) + dokumentasi API
+- [x] README (fitur, screenshot, cara run, env) + dokumentasi API
 - [ ] Deploy: Vercel (client) + Render/Railway (API + DB)
 
 ## Role
@@ -273,7 +273,7 @@ VITE_GOOGLE_CLIENT_ID=
 13. [x] Dashboard (recharts), KB, halaman admin
 14. [x] Polish: loading/error/empty state, responsif, 404
 14b. [x] Redesign UI (arah desain di atas): komponen `ui/` + `layout/`, dark mode, animasi, kanban, command palette
-15. [ ] README + dokumentasi API + screenshot
+15. [x] README + dokumentasi API + screenshot (`docs/screenshots/`)
 16. [ ] Deploy (setelah konfirmasi)
 
 ## Perubahan scope
