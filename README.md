@@ -142,7 +142,7 @@ AI triage, screenshot upload and Google login are optional. Without their keys t
 | `CORS_ORIGIN` | | client URL, e.g. `http://localhost:5173` |
 | `DATABASE_URL` | production | Postgres connection string |
 | `GEMINI_API_KEY` | for AI | from Google AI Studio |
-| `GEMINI_MODEL` | | default `gemini-3.8-flash` |
+| `GEMINI_MODEL` | | default `gemini-3.5-flash-lite` |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | for uploads | |
 | `GOOGLE_CLIENT_ID` | for Google login | same value as the client |
 

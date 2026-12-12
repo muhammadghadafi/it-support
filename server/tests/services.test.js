@@ -46,7 +46,7 @@ describe('geminiService.generateJSON', () => {
 
     delete process.env.GEMINI_MODEL;
     await generateJSON('lagi');
-    expect(genai.__generateContent).toHaveBeenLastCalledWith(expect.objectContaining({ model: 'gemini-3.8-flash' }));
+    expect(genai.__generateContent).toHaveBeenLastCalledWith(expect.objectContaining({ model: 'gemini-3.5-flash-lite' }));
     expect(genai.GoogleGenAI).toHaveBeenCalledTimes(1); // client dibuat sekali saja
   });
 });
