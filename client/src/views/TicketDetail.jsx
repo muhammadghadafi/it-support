@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from "react"
+import { useContext, useEffect, useRef, useState } from "react"
 import { useNavigate, useParams } from "react-router"
 import { AnimatePresence, motion } from "motion/react"
 import {
@@ -84,6 +84,10 @@ export default function TicketDetail() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
   const [busy, setBusy] = useState("")
+  // status terakhir yang diketahui & aksi milik sendiri, supaya toast realtime tidak dobel
+  const statusRef = useRef(null)
+  const selfStatusRef = useRef(null)
+  const deletingRef = useRef(false)
   const [pendingAction, setPendingAction] = useState(null)
   const [imageOpen, setImageOpen] = useState(false)
 
@@ -94,6 +98,7 @@ export default function TicketDetail() {
       setLoading(true)
       setError("")
       const { data } = await api.get(`/tickets/${id}`)
+      statusRef.current = data.data.status
       setTicket(data.data)
     } catch (error) {
       setError(errorMessage(error))
@@ -134,14 +139,14 @@ export default function TicketDetail() {
       setTicket((prev) => prev && { ...prev, Comments: prev.Comments.filter((c) => c.id !== commentId) })
     }
     function handleUpdated(updated) {
-      setTicket((prev) => {
-        if (prev && prev.status !== updated.status) {
-          toast.info(`Status changed to ${STATUSES[updated.status].label}`)
-        }
-        return updated
-      })
+      if (statusRef.current !== updated.status && selfStatusRef.current !== updated.status) {
+        toast.info(`Status changed to ${STATUSES[updated.status].label}`)
+      }
+      statusRef.current = updated.status
+      setTicket(updated)
     }
     function handleDeleted() {
+      if (deletingRef.current) return // dihapus sendiri, toast sudah dari handleDelete
       toast.info("This ticket was deleted")
       navigate("/tickets")
     }
@@ -164,7 +169,9 @@ export default function TicketDetail() {
   async function handleStatus(action, note) {
     try {
       setBusy(`status-${action.status}`)
+      selfStatusRef.current = action.status
       const { data } = await api.patch(`/tickets/${id}/status`, { status: action.status, note })
+      statusRef.current = data.data.status
       setTicket(data.data)
       setPendingAction(null)
       if (action.status === "closed") {
@@ -176,6 +183,7 @@ export default function TicketDetail() {
     } catch (error) {
       toast.error(errorMessage(error))
     } finally {
+      selfStatusRef.current = null
       setBusy("")
     }
   }
@@ -204,10 +212,12 @@ export default function TicketDetail() {
     })
     if (!ok) return
     try {
+      deletingRef.current = true
       await api.delete(`/tickets/${id}`)
       toast.success("Ticket deleted")
       navigate("/tickets")
     } catch (error) {
+      deletingRef.current = false
       toast.error(errorMessage(error))
     }
   }
@@ -244,7 +254,7 @@ export default function TicketDetail() {
               </span>
             )}
           </motion.div>
-          <motion.h1 variants={fadeUp} className="text-2xl font-bold tracking-tight text-balance sm:text-[28px]">
+          <motion.h1 variants={fadeUp} className="text-2xl font-bold tracking-tight text-balance wrap-anywhere sm:text-[28px]">
             {ticket.title}
           </motion.h1>
           <motion.p variants={fadeUp} className="mt-1.5 text-sm text-slate-500">
@@ -278,7 +288,7 @@ export default function TicketDetail() {
 
           <motion.section variants={fadeUp} className="surface p-5 sm:p-6">
             <h2 className="mb-3 text-sm font-semibold">Description</h2>
-            <p className="text-[15px] leading-relaxed whitespace-pre-wrap text-slate-700 dark:text-slate-300">
+            <p className="text-[15px] leading-relaxed whitespace-pre-wrap wrap-anywhere text-slate-700 dark:text-slate-300">
               {ticket.description}
             </p>
             {ticket.attachmentUrl && (

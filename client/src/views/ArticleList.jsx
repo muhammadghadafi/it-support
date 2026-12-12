@@ -33,6 +33,10 @@ export default function ArticleList() {
       setError("")
       const { data } = await api.get("/articles", { params: { search, categoryId, page, limit: 9 } })
       setResult(data)
+      // halaman di luar jangkauan (mis. ?page=999) → pindah ke halaman terakhir
+      if (!data.data.length && data.totalPages && data.page > data.totalPages) {
+        updateParams({ page: String(data.totalPages) })
+      }
     } catch (error) {
       setError(errorMessage(error))
     } finally {

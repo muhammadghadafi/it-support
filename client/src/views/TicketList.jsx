@@ -91,6 +91,10 @@ export default function TicketList() {
       }
       const { data } = await api.get("/tickets", { params: { ...query, limit: view === "board" ? 100 : 10 } })
       setResult(data)
+      // halaman di luar jangkauan (mis. ?page=999) → pindah ke halaman terakhir
+      if (!data.data.length && data.totalPages && data.page > data.totalPages) {
+        updateParams({ page: String(data.totalPages) })
+      }
     } catch (error) {
       setError(errorMessage(error))
     } finally {

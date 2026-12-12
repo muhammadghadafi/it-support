@@ -97,7 +97,7 @@ export default function ArticleDetail() {
             <Clock className="h-3 w-3" /> {readingTime(article.content)} min read
           </span>
         </motion.div>
-        <motion.h1 variants={fadeUp} className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+        <motion.h1 variants={fadeUp} className="text-3xl font-bold tracking-tight text-balance wrap-anywhere sm:text-4xl">
           {article.title}
         </motion.h1>
         <motion.div variants={fadeUp} className="mt-5 flex flex-wrap items-center justify-between gap-4">
@@ -127,7 +127,7 @@ export default function ArticleDetail() {
         transition={{ delay: 0.15 }}
         className="surface p-6 sm:p-9"
       >
-        <div className="markdown">
+        <div className="markdown wrap-anywhere">
           <Markdown>{article.content}</Markdown>
         </div>
       </motion.article>

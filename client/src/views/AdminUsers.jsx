@@ -68,6 +68,10 @@ export default function AdminUsers() {
       setError("")
       const { data } = await api.get("/users", { params: { search, role, page, limit: 10 } })
       setResult(data)
+      // halaman di luar jangkauan (mis. ?page=999) → pindah ke halaman terakhir
+      if (!data.data.length && data.totalPages && data.page > data.totalPages) {
+        updateParams({ page: String(data.totalPages) })
+      }
     } catch (error) {
       setError(errorMessage(error))
     } finally {

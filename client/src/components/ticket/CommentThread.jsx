@@ -100,7 +100,7 @@ export default function CommentThread({ ticket, comments, currentUser, onAdded, 
                     )}
                   </div>
                   <p
-                    className={`rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap ${
+                    className={`rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap wrap-anywhere ${
                       mine
                         ? "rounded-tr-md bg-gradient-to-br from-brand-500 to-brand-600 text-white"
                         : "rounded-tl-md bg-slate-100 text-slate-700 dark:bg-white/[0.06] dark:text-slate-200"

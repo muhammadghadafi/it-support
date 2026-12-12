@@ -43,7 +43,7 @@ export default function TicketTimeline({ logs }) {
                 {describe(log)}
               </p>
               {log.action === "status_changed" && log.note && (
-                <p className="mt-1.5 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-600 dark:bg-white/[0.04] dark:text-slate-300">
+                <p className="mt-1.5 rounded-lg bg-slate-50 px-3 py-2 text-sm wrap-anywhere text-slate-600 dark:bg-white/[0.04] dark:text-slate-300">
                   “{log.note}”
                 </p>
               )}
