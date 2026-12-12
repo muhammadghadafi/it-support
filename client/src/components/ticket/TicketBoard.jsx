@@ -3,8 +3,11 @@ import { useNavigate } from "react-router"
 import {
   DndContext,
   DragOverlay,
-  PointerSensor,
+  MeasuringStrategy,
+  MouseSensor,
   TouchSensor,
+  pointerWithin,
+  rectIntersection,
   useDraggable,
   useDroppable,
   useSensor,
@@ -28,7 +31,7 @@ function DraggableCard({ ticket }) {
       {...attributes}
       onClick={() => navigate(`/tickets/${ticket.id}`)}
       onKeyDown={(e) => e.key === "Enter" && navigate(`/tickets/${ticket.id}`)}
-      className={`cursor-grab touch-none active:cursor-grabbing ${isDragging ? "opacity-30" : ""}`}
+      className={`cursor-grab touch-manipulation select-none [-webkit-touch-callout:none] active:cursor-grabbing ${isDragging ? "opacity-30" : ""}`}
       aria-label={`Ticket ${ticket.id}: ${ticket.title}. Drag to change status.`}
     >
       <motion.div
@@ -89,17 +92,25 @@ function Column({ status, tickets, activeTicket, allowed }) {
   )
 }
 
+// Kolom tujuan = kolom di bawah jari/kursor; kalau di celah antar kolom, pakai irisan kartu
+function collisionDetection(args) {
+  const hits = pointerWithin(args)
+  return hits.length ? hits : rectIntersection(args)
+}
+
 // Kanban: geser kartu antar kolom untuk mengubah status (mengikuti aturan alur status server)
 export default function TicketBoard({ tickets, onTicketChange }) {
   const user = useAuth((state) => state.user)
   const [activeTicket, setActiveTicket] = useState(null)
+  // Mouse: geser 6px. Sentuh: tahan sebentar, supaya swipe & scroll di HP tetap jalan
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 180, tolerance: 6 } }),
+    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 8 } }),
   )
 
-  function handleDragStart({ active }) {
+  function handleDragStart({ active, activatorEvent }) {
     setActiveTicket(active.data.current.ticket)
+    if (activatorEvent?.type === "touchstart") navigator.vibrate?.(12)
   }
 
   async function handleDragEnd({ active, over }) {
@@ -135,11 +146,18 @@ export default function TicketBoard({ tickets, onTicketChange }) {
   return (
     <DndContext
       sensors={sensors}
+      collisionDetection={collisionDetection}
+      // auto-scroll bawaan terlalu cepat untuk layar HP (kolom ikut terlewat)
+      autoScroll={{ acceleration: 3 }}
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
       onDragCancel={() => setActiveTicket(null)}
+      // posisi kolom diukur ulang selama drag, karena papan ikut auto-scroll ke samping
+      measuring={{ droppable: { strategy: MeasuringStrategy.Always } }}
     >
-      <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 xl:grid-cols-4">
+      <div
+        className={`-mx-4 flex gap-3 ${activeTicket ? "" : "snap-x"} overflow-x-auto px-4 pb-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 xl:grid-cols-4`}
+      >
         {columns.map((status) => (
           <Column
             key={status}
