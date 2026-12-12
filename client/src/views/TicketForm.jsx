@@ -5,6 +5,7 @@ import { ArrowLeft, Lightbulb, Send, Sparkles, Wand2 } from "lucide-react"
 import { toast } from "sonner"
 import api, { errorMessage, fieldErrors } from "../helpers/api"
 import useCategories from "../stores/useCategories"
+import useAuth from "../stores/useAuth"
 import { ATTACHMENT_TYPES, MAX_ATTACHMENT_MB } from "../constants/ticket"
 import { fadeUp, stagger } from "../constants/motion"
 import PageHeader from "../components/layout/PageHeader"
@@ -40,6 +41,7 @@ export default function TicketForm() {
   const { id } = useParams()
   const isEdit = Boolean(id)
   const navigate = useNavigate()
+  const user = useAuth((state) => state.user)
   const categories = useCategories((state) => state.categories)
   const fetchCategories = useCategories((state) => state.fetchCategories)
 
@@ -51,6 +53,7 @@ export default function TicketForm() {
   const [aiFilled, setAiFilled] = useState(false)
   const [errors, setErrors] = useState({})
   const [loadError, setLoadError] = useState("")
+  const [locked, setLocked] = useState("")
   const [loading, setLoading] = useState(isEdit)
   const [saving, setSaving] = useState(false)
   const [asking, setAsking] = useState(false)
@@ -61,6 +64,16 @@ export default function TicketForm() {
       setLoadError("")
       const { data } = await api.get(`/tickets/${id}`)
       const ticket = data.data
+      // aturan sama dengan server: pelapor hanya selama open, admin kapan saja
+      const canEdit = user.role === "admin" || (ticket.userId === user.id && ticket.status === "open")
+      if (!canEdit) {
+        setLocked(
+          ticket.userId === user.id
+            ? "This ticket can only be edited while it is still open."
+            : "Only the reporter or an admin can edit this ticket.",
+        )
+        return
+      }
       setForm({
         title: ticket.title,
         description: ticket.description,
@@ -80,6 +93,7 @@ export default function TicketForm() {
   }, [])
 
   useEffect(() => {
+    setLocked("")
     if (isEdit) fetchTicket()
     else setForm(EMPTY_FORM)
   }, [id])
@@ -182,11 +196,22 @@ export default function TicketForm() {
     }
   }
 
+  const backTo = isEdit ? `/tickets/${id}` : "/tickets"
+
   if (loading) return <FormSkeleton />
   if (loadError) return <ErrorState message={loadError} onRetry={fetchTicket} />
+  if (locked) {
+    return (
+      <>
+        <Button to={backTo} variant="ghost" size="sm" icon={ArrowLeft} className="mb-3 -ml-2">
+          Back to ticket
+        </Button>
+        <ErrorState title="Editing is locked" message={locked} />
+      </>
+    )
+  }
 
   const imageSrc = preview || currentAttachment
-  const backTo = isEdit ? `/tickets/${id}` : "/tickets"
   const aiGlow = aiFilled ? "ring-2 ring-violet-400/40 rounded-xl transition" : ""
 
   return (

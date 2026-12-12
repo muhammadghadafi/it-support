@@ -25,7 +25,7 @@ export function EmptyState({ icon: Icon = Inbox, title, description, action, com
   )
 }
 
-export function ErrorState({ message, onRetry }) {
+export function ErrorState({ title = "Something went wrong", message, onRetry }) {
   return (
     <motion.div
       variants={fadeUp}
@@ -36,7 +36,7 @@ export function ErrorState({ message, onRetry }) {
       <span className="mb-4 rounded-2xl bg-rose-50 p-3 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400">
         <AlertTriangle className="h-6 w-6" />
       </span>
-      <p className="font-semibold text-slate-900 dark:text-white">Something went wrong</p>
+      <p className="font-semibold text-slate-900 dark:text-white">{title}</p>
       <p className="mt-1 max-w-sm text-sm text-slate-500">{message}</p>
       {onRetry && (
         <Button variant="secondary" icon={RotateCcw} onClick={onRetry} className="mt-5">
